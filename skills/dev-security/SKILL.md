@@ -1,6 +1,6 @@
 ---
 name: dev-security
-description: "외부에 노출되는 API의 보안 개발 체크리스트. API를 새로 만들거나 고치는 execute 시, 그리고 보안 리뷰와 verify에서 참조. OWASP ASVS 5.0과 API Security Top 10 2023 기준. 인가, 인증과 토큰, 입력과 업무 로직, 호출 제한, 외부 호출, 설정과 노출, 응답과 에러, 비밀과 로그 여덟 섹션과 고위험 기능 추가 요구 한 섹션으로 구성. 프로젝트 CLAUDE.md에 선언하여 활성화. Keywords: 보안, API 보안, 인가, 인증, JWT, 토큰, SSRF, mass assignment, 호출 제한, 로그 인젝션, ASVS, OWASP, security, authorization, BOLA, IDOR, rate limit"
+description: "외부에 노출되는 API의 보안 개발 체크리스트. API를 새로 만들거나 고치는 execute 시, 그리고 보안 리뷰와 verify에서 참조. OWASP ASVS 5.0과 API Security Top 10 2023 기준. 인가, 인증과 토큰, 입력과 업무 로직, 호출 제한, 외부 호출, 설정과 노출, 응답과 에러, 비밀과 로그 여덟 섹션과 고위험 기능 추가 요구 한 섹션으로 구성. 프로젝트 CLAUDE.md에 선언하면 묻지 않고 적용하고, 선언이 없으면 외부 노출 API 태스크에서 execute가 적용 여부를 한 번 묻는다. Keywords: 보안, API 보안, 인가, 인증, JWT, 토큰, SSRF, mass assignment, 호출 제한, 로그 인젝션, ASVS, OWASP, security, authorization, BOLA, IDOR, rate limit"
 ---
 
 # dev-security
@@ -9,10 +9,13 @@ description: "외부에 노출되는 API의 보안 개발 체크리스트. API�
 기준은 OWASP ASVS 5.0.0(§1~§8은 L1~L2)과 OWASP API Security Top 10 2023이다.
 섹션별 ASVS 요구 ID와 API Top 10 대응은 [references/asvs-map.md](references/asvs-map.md)에 있다.
 
-> **활성화 방법**: 프로젝트 `CLAUDE.md`에 아래 한 줄을 추가한다.
-> ```
-> execute 실행 시 `dev-security` 스킬을 로드하고 API 보안 체크리스트를 구현에 적용한다.
-> ```
+> **활성화 방법**: 두 가지가 있다. 자동으로 켜지지는 않는다.
+>
+> 1. 항상 적용: 프로젝트 `CLAUDE.md`에 아래 한 줄을 추가한다. 이 선언이 있으면 `execute`는 묻지 않고 적용한다.
+>    ```
+>    execute 실행 시 `dev-security` 스킬을 로드하고 API 보안 체크리스트를 구현에 적용한다.
+>    ```
+> 2. 묻고 적용: 선언이 없으면, 외부 노출 API를 새로 만들거나 고치는 태스크에서 `execute`가 구현 전에 한 번 묻는다. `적용`을 고르면 이 스킬을 로드하고, verify가 체크리스트와 "오탐 거르기" 네 문항으로 확인한다. `적용 안 함`을 고르면 로드하지 않고, verify 보고에 "보안 체크리스트 미적용(사용자 선택)"을 남긴다.
 >
 > **적용 대상**: 인증된 사용자나 외부 시스템이 HTTP로 호출하는 API. 브라우저 화면(ASVS V3 Web Frontend, V7 Session)은 다루지 않는다.
 >
