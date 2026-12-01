@@ -57,7 +57,18 @@ cat .claude/goal-state.json 2>/dev/null | jq -r 'select(.status == "active") | .
 
 파일이 없거나 status != "active"이면 이 단계를 건너뛴다.
 
-### 5. 검증 결과 보고 (증거 첨부 필수)
+### 5. 보안 체크리스트 확인 (`dev-security` 적용 시만 실행, #159)
+
+적용 여부는 execute가 정한다. 프로젝트 `CLAUDE.md`에 `dev-security` 활성화 선언이 있거나, `.claude/session-plan.md`의 `## Decisions`에 `dev-security` 적용을 고른 줄이 있으면 실행한다.
+
+- `dev-security` 스킬의 "체크리스트" 절을 변경 파일에 대조한다. 변경에 해당하는 섹션만 본다.
+- 항목마다 이번 메시지에서 연 코드의 `파일:줄`을 근거로 적는다.
+- 위반으로 보이는 항목은 "오탐 거르기" 네 문항에 차례로 답한 뒤에 지적한다. 네 문항을 모두 통과한 위반이 있으면 execute로 재진입한다.
+- 코드나 설정만으로 답할 수 없는 항목은 "확인하지 못함"으로 적고 ⬜로 표시한다. "문제없음"으로 적지 않는다.
+
+`## Decisions`에 `dev-security` 적용 안 함을 고른 줄이 있으면, 이 단계를 건너뛰고 보고에 "보안 체크리스트 미적용(사용자 선택)"을 적는다. 외부 노출 API 태스크가 아니면 이 단계는 해당 없음이다.
+
+### 6. 검증 결과 보고 (증거 첨부 필수)
 
 각 항목은 **이번 메시지에서 실행한 명령의 실제 출력**을 함께 적을 때만 ✅로 인정된다.
 
@@ -67,6 +78,7 @@ cat .claude/goal-state.json 2>/dev/null | jq -r 'select(.status == "active") | .
 | 변경 파일 의도대로 | `git diff --name-only origin/main...HEAD` 출력 전체 |
 | 테스트 통과 | 테스트 출력 요약줄 (`N passed, 0 failed` 등) |
 | Completion Audit | goal 문장과 1:1 대응하는 달성 근거 |
+| 보안 체크리스트 | 이번 메시지에서 연 코드의 `파일:줄` 근거와 오탐 거르기 답 |
 
 ```
 [verify 결과]
@@ -74,6 +86,7 @@ cat .claude/goal-state.json 2>/dev/null | jq -r 'select(.status == "active") | .
 ✅ 변경 {N}개 — {파일 목록}
 ✅ 테스트 {명령어} — `{출력 요약줄}`
 ✅ Completion Audit — {달성 근거 / 해당 없음}
+✅ 보안 체크리스트: {섹션별 `파일:줄` 근거 / 미적용(사용자 선택) / 해당 없음}
 ```
 출력을 첨부하지 못하는 항목은 ✅ 대신 ⬜로 적고, ⬜가 하나라도 있으면 submit하지 않는다.
 
@@ -84,6 +97,7 @@ cat .claude/goal-state.json 2>/dev/null | jq -r 'select(.status == "active") | .
 | 모든 항목 통과 | `submit` 호출 |
 | 테스트 실패 | `debug` 전환 후 `execute` 재진입 |
 | Completion Audit 미달성 | execute 재진입 (submit 금지) |
+| 보안 체크리스트 위반 확정 | execute 재진입, submit하지 않는다 |
 | 의도치 않은 파일 변경 | 사용자 확인 후 수정 → 재검증 |
 | 범위 안 미커밋 변경 있음 | 커밋 처리 후 재검증 |
 | 범위 밖 미커밋 파일 있음 | 목록만 보이고 다음 항목으로 진행 (손대지 않음) |
