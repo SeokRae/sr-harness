@@ -18,14 +18,50 @@ gh pr view {PR-number}
 → 리뷰 코멘트나 미해결 이슈가 있으면 사용자에게 확인 후 진행.
 
 ### 2. 머지
+머지 방식을 먼저 정한다. 방식 하나를 기본값으로 두지 않는다. 저장소마다 관례가 다르다.
+아래 a부터 d까지 순서대로 보고, 처음 정해지는 방식을 쓴다.
+
+**a. 저장소 문서**
 ```bash
-gh pr merge {PR-number} --squash --delete-branch
+git grep -niE -e '--squash|--rebase|--merge\b|머지 방식|머지 전략|merge strategy|merge method' -- CLAUDE.md CONTRIBUTING.md README.md '.github/*.md'
+```
+→ 방식을 정한 문장이 있으면 따른다. 방식 이름이 없는 `gh pr merge`는 정한 것이 아니다.
+
+**b. 머지 이력**
+```bash
+base=$(gh pr view {PR-number} --json baseRefName -q .baseRefName)
+gh pr list --state merged --base "$base" --limit 10 \
+  --json number,title,mergeCommit -q '.[] | "\(.number)\t\(.mergeCommit.oid)\t\(.title)"' |
+while IFS=$'\t' read -r n oid title; do
+  echo "#$n $(gh api "repos/{owner}/{repo}/commits/$oid" --jq '"parents=\(.parents | length) headline=\(.commit.message | split("\n")[0])"') title=$title"
+done
+```
+→ PR마다 방식을 읽는다.
+- `parents=2`: `--merge`
+- `parents=1`이고 `headline`이 `title (#N)`과 같다: `--squash`
+- `parents=1`이고 위에 해당하지 않는다: `--rebase`
+
+→ 읽은 PR이 3개 이상이고, 가장 많은 방식이 80% 이상이면 그 방식으로 정한다. 아니면 다음으로 간다.
+
+**c. 저장소 설정**
+```bash
+gh api 'repos/{owner}/{repo}' --jq '{allow_merge_commit, allow_squash_merge, allow_rebase_merge}'
+```
+→ `false`인 방식은 쓰지 않는다. a나 b가 정한 방식이 `false`이면, 그 방식으로 머지하지 않고 d로 간다.
+→ a와 b가 정하지 못했고 `true`인 방식이 하나뿐이면, 그 방식으로 정한다.
+
+**d. 사용자 질문**
+→ 위에서 정하지 못했으면, `true`인 방식을 보여 주고 사용자가 고르게 한다. 기본값을 권하지 않는다.
+
+정한 방식으로 머지한다.
+```bash
+gh pr merge {PR-number} {--merge|--squash|--rebase} --delete-branch
 ```
 
-머지 전략 선택 기준:
-- `--squash`: 기본값. 단일 커밋으로 정리되어 main 히스토리가 깔끔함
-- `--merge`: step별 커밋을 main에 그대로 남겨야 할 때
-- `--rebase`: 리니어 히스토리를 유지하면서 각 커밋을 보존할 때
+세 방식의 차이:
+- `--merge`: 머지 커밋을 만든다. PR의 커밋이 main에 그대로 남는다
+- `--squash`: PR의 커밋을 하나로 합쳐 main에 넣는다
+- `--rebase`: 머지 커밋 없이 PR의 커밋을 main 끝에 다시 쌓는다
 
 ### 3. main 동기화
 ```bash
@@ -52,6 +88,7 @@ rm -f .claude/session-plan.md
 ### 6. 완료 보고
 ```
 ✅ PR #{PR-number} 머지 완료
+✅ 머지 방식: {--merge|--squash|--rebase} (근거: {저장소 문서|머지 이력 N/M|저장소 설정|사용자 선택})
 ✅ Issue #{issue-number} close
 ✅ 브랜치 삭제: feature/{N}-{description}
 ✅ 로컬 브랜치 삭제: feature/{N}-{description}
