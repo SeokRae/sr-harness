@@ -105,10 +105,20 @@ gh release create v{version} --title "v{version}" --generate-notes
 
 ```
 gh issue create → git checkout -b feature/{N}-{desc} → 구현 + 버전 bump
-→ git commit -m "... (#N)" → gh pr create (Closes #N) → gh pr merge → 릴리즈 태그
+→ git commit -m "... (#N)" → gh pr create (Closes #N) → gh pr merge --merge → 릴리즈 태그
 ```
 
 커밋 prefix: `feat:` (스킬 추가), `fix:` (버그), `chore:` (설정·버전 bump), `docs:` (문서)
+
+## 머지 방식
+
+이 저장소의 머지 방식은 `--merge`(머지 커밋)다.
+
+```bash
+gh pr merge {PR번호} --merge --delete-branch
+```
+
+`finish` 스킬은 2단계 a에서 이 절을 `git grep`으로 찾아 방식을 정한다.
 
 ## Git 훅
 
