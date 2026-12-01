@@ -467,11 +467,11 @@ const SKILLS = {
   finish:{
     label:'FINISH', sub:'머지 + 정리', type:'service', x:520,y:700, color:'#52d988', fill:'rgba(82,217,136,0.06)',
     role:'머지 + 브랜치 정리 + main pull',
-    desc:'squash merge로 머지하고 worktree를 제거한다. 사이클의 완료 지점.',
+    desc:'저장소 관례로 정한 방식으로 머지하고 worktree를 제거한다. 사이클의 완료 지점.',
     triggers:['머지해줘','마무리','브랜치 정리'],
     karpathy:[],
     exit:['머지 완료 → DONE','새 작업 있으면 → 새 세션 START 권장'],
-    rules:['unresolved 코멘트 있으면 사용자 확인','squash merge 기본 (merge/rebase 선택 가능)','worktree 제거 + main pull']
+    rules:['unresolved 코멘트 있으면 사용자 확인','머지 방식은 저장소 관례로 정함 (문서, 이력, 설정, 질문 순)','worktree 제거 + main pull']
   },
   abort:{
     label:'ABORT', sub:'작업 중단', type:'external', x:245,y:415, color:'#ff8c9f', fill:'rgba(255,140,159,0.06)',
