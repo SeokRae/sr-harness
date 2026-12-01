@@ -160,6 +160,7 @@ start
 | `dev-testing-strategy` | Spring test context strategy: Runner vs Autowired, context scope, property management |
 | `dev-testing-conventions` | Test authoring conventions: tier suffixes, assertion library, parameterization, live test isolation |
 | `dev-monitoring-design` | Anomaly/spike monitoring dashboard & report info-design checklist — Measure, Diagnose, Detect, Present |
+| `dev-security` | API security checklist (OWASP ASVS 5.0, API Security Top 10 2023): Authorization, Authentication & Tokens, Input & Business Logic, Rate Limiting, Outbound Calls, Configuration & Exposure, Response & Errors, Secrets/Logs/Client IP, High-risk Add-ons |
 | `ownership-principles` | Agent-era ownership checklist — Inner/outer loop, verdict, cognitive debt/surrender, orchestration tax |
 | `meta` 🔒 | Meta-Harness evolution loop — analyze a target skill, propose 3 improved candidates, adopt only those passing the `evals/rubric.md` release gate |
 
