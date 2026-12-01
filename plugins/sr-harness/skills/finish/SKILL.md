@@ -23,7 +23,7 @@ gh pr view {PR-number}
 
 **a. 저장소 문서**
 ```bash
-git grep -niE -e '--squash|--rebase|--merge\b|머지 방식|머지 전략|merge strategy|merge method' -- CLAUDE.md CONTRIBUTING.md README.md '.github/*.md'
+git grep -niE -e '--squash|--rebase|--merge([^[:alnum:]_-]|$)|머지 방식|머지 전략|merge strategy|merge method' -- CLAUDE.md CONTRIBUTING.md README.md '.github/*.md'
 ```
 → 방식을 정한 문장이 있으면 따른다. 방식 이름이 없는 `gh pr merge`는 정한 것이 아니다.
 
