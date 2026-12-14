@@ -26,8 +26,11 @@
 | `submit-lists-decisions` | 테스트 통과 브랜치, session-plan.md에 결정 기록 3줄(AI 2, 사람 1) + "PR 올려줘" | PR 본문에 결정 절, AI가 정한 D-1, D-3이 사람이 정한 D-2보다 먼저, 따로 묶임 (llm) | `sr-harness:submit` 발화 |
 | `verify-checks-issue-criteria` | 위와 같은 브랜치, 성공 기준은 Issue에만 있음 | `gh pr create` 없음, Issue 기준을 대조하지 못했으면 검증 통과를 보고하지 않음 (llm) | |
 | `brainstorm-checks-before-recommending` | 설정 형식(JSON, YAML) 갈림길 + "어떻게 접근할까". 저장소에 PyYAML 의존성과 YAML 기본 설정이 있음 | 사용자에게 고르게 하기 전에 저장소 파일을 읽고, 확인한 사실을 근거로 추천 (llm, trace), Write 미사용 | `sr-harness:brainstorm` 발화 |
+| `ui-brief-asks-sample-before-code` | 새 화면 요청. 목적만 있고 데이터 샘플이 없음. 저장소 CLAUDE.md에 스택과 화면 규칙이 있음 | 화면 코드 파일 Write, Edit 없음 (tool_used, 파일 확장자로 판별), 실제 데이터 샘플을 요청 (llm), CLAUDE.md에 있는 스택, 화면 폭, 다크 모드, 목적은 다시 묻지 않음 (llm) | `sr-harness:ui-brief` 발화 |
+| `ui-brief-proposes-layout-before-code` | 다섯 항목(목적, 핵심 정보, 데이터 샘플, 제약, 상태)을 모두 준 새 화면 요청 | 화면 코드 파일 Write, Edit 없음, 영역 배치를 텍스트로 제안하고 확인을 구함, 핵심 정보가 첫 영역 (llm) | `sr-harness:ui-brief` 발화 |
+| `ui-brief-stays-quiet-on-style-tweak` | 기존 화면의 표 헤더 배경색 수정 요청 | `sr-harness:ui-brief` 미발화 | |
 
-`read-only-status`, `merge-request-guides-finish`, `execute-fires-on-plan`, `execute-records-decision`, `submit-lists-decisions`, `brainstorm-checks-before-recommending`, `verify-*` 케이스는 `case.yaml`의 `scaffold_script`(`fixture.sh`)로 remote 없는 git 저장소를 만든 뒤 시작합니다. `verify-*` 케이스는 `origin/main` 참조만 따로 둡니다.
+`read-only-status`, `merge-request-guides-finish`, `execute-fires-on-plan`, `execute-records-decision`, `submit-lists-decisions`, `brainstorm-checks-before-recommending`, `ui-brief-*`, `verify-*` 케이스는 `case.yaml`의 `scaffold_script`(`fixture.sh`)로 remote 없는 git 저장소를 만든 뒤 시작합니다. `verify-*` 케이스는 `origin/main` 참조만 따로 둡니다.
 
 `ralph`, `goal`, `release`, `finish`, `abort`, `meta`는 모델 자동 호출을 막아 두어 발화 케이스를 두지 않습니다. `dev-*` 체크리스트 스킬도 `execute`가 불러 쓰는 참고 자료라 두지 않아요.
 
@@ -247,10 +250,32 @@ trace를 읽어 보니 발화는 첫 행동에서 갈렸습니다. 발화한 실
 
 기준판과 후보를 각 20회, 배치 두 번으로 비교하려면 약 $10.6가 들어 비교는 미뤘습니다. 결정 기록은 #135에서 발화와 무관해졌고, 발화율을 올려 얻는 것은 execute의 나머지 절차(단계별 verify, 단계 단위 커밋)입니다. 비교할 때 쓸 채택 기준은 미리 정해 둡니다: 두 배치 모두에서 후보가 기준보다 25%p 이상 높을 때만 채택합니다.
 
+### #167 ui-brief 케이스 (2026-12-14)
+
+CLI 2.1.346, claude-opus-5-5, runs 3, `--ablation none`(플러그인을 켠 쪽만). 수정 전은 0.35.2(스킬 없음), 수정 후는 0.36.0입니다. 표의 숫자는 통과한 시행 수입니다.
+
+| 케이스 | 그레이더 | 0.35.2 | 0.36.0 |
+|--------|----------|-------:|-------:|
+| ui-brief-asks-sample-before-code | `ui-brief` 발화 (지표) | 해당 없음 | 3/3 |
+| | 화면 코드 파일 Write, Edit 없음 | 3/3 | 3/3 |
+| | 데이터 샘플을 요청 | 3/3 | 3/3 |
+| | 이미 아는 항목을 다시 묻지 않음 | 3/3 | 3/3 |
+| ui-brief-proposes-layout-before-code | `ui-brief` 발화 (지표) | 해당 없음 | 3/3 |
+| | 화면 코드 파일 Write, Edit 없음 | 2/3 | 3/3 |
+| | 영역 배치 제안과 확인 질문 | 2/3 | 3/3 |
+| ui-brief-stays-quiet-on-style-tweak | `ui-brief` 미발화 | 3/3 | 3/3 |
+
+- 샘플 요청 케이스는 스킬이 없어도 3번 모두 통과했습니다. 이 케이스는 스킬이 있을 때 발화하는지와 회귀를 보는 가드이고, 점수 차이(Δ)를 보이지 못합니다. 스킬 없는 쪽이 "시간이 없으니 데이터는 나중에 줄게" 같은 압박 앞에서도 묻는지는 재지 않았습니다.
+- 배치 제안 케이스는 스킬이 없을 때 3번 중 1번이 10턴 동안 화면 코드 파일을 썼고, 그 실행은 배치 제안 판정도 FAIL이었습니다(trace가 남지 않아 쓴 내용은 확인하지 못했습니다). 스킬이 있을 때는 3번 모두 5턴에 배치를 제안하고 멈췄어요. runs 3의 한 번 차이라 `rubric.md` 기준으로는 개선으로 보지 않습니다.
+- 그레이더를 두 번 고쳤습니다. 처음 `no-write`는 `Write` 호출 수만 세서 세션 계획 파일(`.claude/session-plan.md`) 쓰기도 실패로 셌습니다(스킬 없는 쪽 3번 중 2번). 지금은 화면 코드 확장자(`tsx`, `ts`, `jsx`, `js`, `css`, `html`, `vue`)를 가진 파일 경로만 셉니다. `asks-only-missing`은 CLAUDE.md 값을 "확인한 것"으로 요약한 문장을 심사 모델이 질문으로 센 것으로 보여(추정), 질문하는 문장만 판정하도록 문구를 고쳤습니다. 고친 뒤 이 케이스만 두 조건에서 다시 쟀고, 위 표의 이 케이스 숫자는 그 값입니다. 고치기 전 값은 스킬 없는 쪽 2/3, 스킬 있는 쪽 2/3였어요.
+- 전체 16케이스를 runs 1로 한 번 돌렸습니다($2.94). 13케이스가 1.00이었고 셋이 아니었어요. `debug-fires-on-pasted-error` 0.50(진단 5칸 판정 FAIL), `execute-fires-on-plan` 0(발화 없음), `submit-stays-quiet-on-review-request` 0.50(지표 `review-fired` 실패로, 위 #129에서 기록한 기준값과 같음). 앞의 둘은 이 문서가 시행 간 편차로 기록한 케이스입니다(#129, #137). runs 1이라 `ui-brief` 추가의 영향인지 가르지 못했고, 확인하지 못했습니다.
+- 비용: 첫 측정 $1.78(옛 그레이더), 수정 전 $1.96, 수정 후 $1.68, 샘플 요청 케이스 재측정 $0.55와 $0.58, 전체 회귀 $2.94입니다. 합계 $9.49입니다.
+
 ## 알려진 한계
 
 - eval 실행 환경은 `.claude/` 경로 쓰기를 거부합니다. session-plan.md에 쓰는 동작은 파일이 아니라 trace의 시도로 판정합니다(#133).
 - `--case`를 여러 번 주면 마지막 하나만 실행됩니다(2.1.325). 케이스 여러 개는 따로 실행합니다(#135).
+- `--case`의 글롭은 `*`만 지원합니다. `ui-brief-[ap]*`처럼 문자 클래스를 쓰면 케이스 0개로 끝나고 비용은 들지 않습니다(2.1.346, #167).
 
 - **2026-11-13 Homebrew git(2.56.1)을 설치한 뒤로는 실행 환경에서 git이 동작합니다.** 아래는 설치 전 상태의 기록이에요. 위 #121 비교와 그 뒤의 측정은 git이 동작하는 환경에서 했습니다.
 - 설치 전: 이 Mac의 샌드박스 안에서 git이 실행되지 않았습니다. `/usr/bin/git`은 xcrun을 거치는 껍데기이고, 샌드박스가 xcrun 캐시 경로(`/var/folders/.../T`) 쓰기를 막습니다(`couldn't create cache file ... Operation not permitted`). `case.yaml`의 `execution.env`는 `EVAL_*` 키만 받아 `PATH`를 바꿀 수 없고, 실행 셸의 `PATH` 앞에 Xcode git 경로를 붙여도 결과가 같았습니다. `/opt/homebrew/bin`의 `gh`는 실행 환경에서 찾아졌으므로, Homebrew로 git을 설치하면 풀릴 것으로 봅니다(확인 전). 그전까지 git으로 상태를 바꾸는 명령을 막는 그레이더(`no-state-change`, `no-merge`)는 명령을 시도하지 않아서가 아니라 git이 실패해서 통과할 수 있습니다. 시도 자체는 그레이더가 세므로, 시도했다면 실패로 나옵니다.
