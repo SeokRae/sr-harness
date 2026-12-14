@@ -139,6 +139,7 @@ start
 |-------|------|
 | `start` | Session entry point · routing |
 | `brainstorm` | Iterative feedback loop to concretize ideas |
+| `ui-brief` | Pre-code brief for new screen requests: finds purpose, key info, sample data, constraints, and states, asks only what is missing, then proposes a text layout and waits for confirmation |
 | `plan` | Planning with step → verify format |
 | `issue` | GitHub Issue + branch creation |
 | `execute` | Implementation with Karpathy checkpoints, picks the execution method per task |
