@@ -1,13 +1,13 @@
 # sr-harness 라이프사이클 정의
 
-> v0.20 현재 사이클 — 20개 스킬로 구성된 완성형 워크플로우
+> v0.20 현재 사이클 — 18개 스킬로 구성된 완성형 워크플로우
 
 ---
 
 ## 현재 사이클 (v0.18)
 
 `start`가 작업 유형을 라우팅하고, 핵심 워크플로우가 idea → PR → merge를 단일 흐름으로 잇는다.
-검증·리뷰·중단·자율 실행 경로가 모두 포함된 반복형 사이클이다.
+검증·리뷰·중단 경로가 모두 포함된 반복형 사이클이다.
 
 ```
 start ─ 라우팅 ─┐
@@ -17,7 +17,6 @@ start ─ 라우팅 ─┐
                               debug                review ──────┘
                                                   (리뷰 피드백 → execute 재진입)
 
-  자율 실행:  ralph (execute→verify 자동 루프, bypass)  ·  goal (목표 기반 Stop-hook 루프)
   중단·인계:  abort (어느 단계서든 정리)                 ·  pause (다음 세션 인계)
   릴리즈:     release (머지 후 GitHub Release)
   진화:       meta (스킬 1회 진화 루프)
@@ -32,7 +31,7 @@ start ─ 라우팅 ─┐
 
 ---
 
-## 스킬 맵 (20개)
+## 스킬 맵 (18개)
 
 | 분류 | 스킬 | 역할 |
 |------|------|------|
@@ -47,8 +46,6 @@ start ─ 라우팅 ─┐
 | | `review` | 리뷰 피드백 → execute 재진입 |
 | | `submit` | push + PR (Closes #N) · 사용자 확인 대기 |
 | | `finish` | 머지 + 브랜치 정리 + main pull |
-| **자율 실행** | `ralph` | execute→verify 자동 루프 (bypass) |
-| | `goal` | 목표 기반 자율 실행 (Stop hook) |
 | **중단·인계** | `abort` | 작업 중단 · 브랜치 정리 |
 | | `pause` | 세션 중단 · 다음 세션 인계 |
 | **릴리즈** | `release` | GitHub Release 생성 (버전 + 자동 노트) |
@@ -83,7 +80,6 @@ start ─ 라우팅 ─┐
 | FINISH | DONE | 머지 + 브랜치 정리 + main pull | finish |
 | ANY | ABORT | 방향 전환 / 폐기 결정 | abort |
 | ANY | PAUSE | 세션 중단 / 다음 세션 인계 | pause |
-| PLAN 이후 | RALPH / GOAL | 자율 실행 요청 | ralph / goal |
 | DONE 이후 | RELEASE | 릴리즈 태깅 | release |
 
 ---

@@ -32,14 +32,8 @@ Shared skills should prefer runtime-neutral wording:
 Claude-specific behavior currently includes:
 
 - `.claude/session-plan.md`
-- `.claude/goal-state.json`
-- `.claude/ralph-loop.local.md`
-- `.claude/settings.local.json`
-- `CLAUDE_PLUGIN_ROOT`
-- `CLAUDE_CODE_SESSION_ID`
-- Stop hooks used by `goal` and `ralph`
 
-Codex can load the shared skills through `.codex-plugin/plugin.json`, but Codex does not automatically install the Claude Stop-hook loop. In Codex, `goal` and `ralph` should be treated as workflow guidance until a Codex-native loop implementation is added.
+Codex can load the shared skills through `.codex-plugin/plugin.json`.
 
 ## State Path Policy
 

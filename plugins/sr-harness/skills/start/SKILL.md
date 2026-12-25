@@ -13,15 +13,7 @@ description: sr-harness 세션 진입점. 모든 대화 시작 시 반드시 먼
    - 있으면: 목표와 미완료 항목 로드 → 사용자에게 한 줄로 상태 보고
    - 없으면: 작업 시작 전에 생성 (목표 + scope + tasks 포함)
 
-2. 활성 goal 감지
-   ```bash
-   cat .claude/goal-state.json 2>/dev/null | jq -r '.status // empty'
-   ```
-   - `active`: "진행 중인 goal이 있습니다: {goal 텍스트}" → `/goal resume` 또는 `/goal clear` 안내
-   - `paused`: "일시 중단된 goal이 있습니다: {goal 텍스트}" → `/goal resume` 으로 재개 안내
-   - 없으면 → 다음 단계
-
-3. 진행 중 작업 감지
+2. 진행 중 작업 감지
    ```bash
    ls .obsidian/ 2>/dev/null && echo "vault" || echo "code"
    git branch --show-current
@@ -29,7 +21,7 @@ description: sr-harness 세션 진입점. 모든 대화 시작 시 반드시 먼
    - 프로젝트 유형 무관: 현재 브랜치가 `feature/`로 시작하면 → 해당 작업 재개 안내 (worktree 미사용 — v0.15.1)
    - `main`이면 → 새 작업 시작
 
-4. 아래 라우팅 표로 적절한 스킬 호출
+3. 아래 라우팅 표로 적절한 스킬 호출
 
 ## 라우팅 표
 
@@ -41,8 +33,6 @@ description: sr-harness 세션 진입점. 모든 대화 시작 시 반드시 먼
 | 코드 작성, 기능 구현, PR 작업 | `execute` |
 | 다른 저장소에 쓰기, 하위 작업 여럿을 작업자에게 맡기기, 특정 머신이나 무인 장시간 실행 | `execute`의 "실행 방식 판단" 절 |
 | 계획↔구현 정합성 검증, 이슈대로 만들었는지 확인 | `analyze` |
-| 자동으로 구현, ralph 모드, bypass로 실행 | `ralph` |
-| 목표 기반 자율 실행, plan 없이 바로 시작 | `goal` |
 | 버그, 테스트 실패, 에러 | `debug` |
 | PR 올리기, push, 리뷰 요청 | `submit` |
 | 머지, 마무리, 브랜치 정리 | `finish` |
@@ -78,9 +68,7 @@ superpowers의 유틸리티 스킬(dispatching-parallel-agents 등)은 그대로
 brainstorm → plan → issue → execute → analyze → verify → submit → [사용자 확인] → /finish
                                         ↑ debug ↓
                                     review (리뷰 피드백 반영 시)
-                               또는 /ralph (bypass 자동화 모드)
 
 `/`가 붙은 단계는 사용자가 직접 입력해야 진입한다 (모델 자동 호출 비활성).
 체인이 그 앞에서 멈추면 해당 슬래시 커맨드를 안내하고 대기한다.
-                               또는 goal  (목표 기반 가벼운 자율 실행)
 ```
