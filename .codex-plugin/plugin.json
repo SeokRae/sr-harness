@@ -1,6 +1,6 @@
 {
   "name": "sr-harness",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "A structured development workflow harness with issue-driven planning, verification gates, and surgical implementation checkpoints.",
   "author": {
     "name": "SeokRae",
