@@ -56,12 +56,6 @@ description: sr-harness 세션 진입점. 모든 대화 시작 시 반드시 먼
 - **단순성**: 더 단순한 방법이 있으면 → 먼저 제안
 - **성공 기준**: 완료 조건이 없으면 → 정의 후 시작
 
-## superpowers와의 관계
-
-이 플러그인이 설치된 경우, superpowers 워크플로우 스킬 대신 sr-harness 스킬을 우선 사용한다.
-superpowers의 유틸리티 스킬(dispatching-parallel-agents 등)은 그대로 사용 가능.
-워크트리 관리는 sr-harness가 자체 처리한다 (`issue` Step 3, `finish` Step 4).
-
 ## 워크플로우 전체 흐름
 
 ```
