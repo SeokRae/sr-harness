@@ -65,7 +65,7 @@ claude plugins install sr-harness@sr-harness
 ```bash
 claude plugins list
 #   ❯ sr-harness@sr-harness
-#     Version: 0.18.0
+#     Version: {버전}
 #     Scope: user
 #     Status: ✔ enabled
 ```
@@ -80,7 +80,7 @@ Codex 지원은 `.codex-plugin/plugin.json` manifest 기준으로 준비되어 �
 
 ## 라이프사이클
 
-전체 라이프사이클 — 상태 전이 테이블, 갭 분석, v0.2 로드맵은 [`docs/LIFECYCLE.md`](./docs/LIFECYCLE.md)에 정의되어 있다.
+전체 라이프사이클 — 상태 전이 테이블, 스킬 맵, 해소된 갭, 남은 로드맵은 [`docs/LIFECYCLE.md`](./docs/LIFECYCLE.md)에 정의되어 있다.
 
 ## 워크플로우
 

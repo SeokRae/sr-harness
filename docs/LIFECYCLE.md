@@ -1,10 +1,10 @@
 # sr-harness 라이프사이클 정의
 
-> v0.20 현재 사이클 — 18개 스킬로 구성된 완성형 워크플로우
+> 현재 사이클: 검증, 리뷰, 중단 경로를 갖춘 워크플로우
 
 ---
 
-## 현재 사이클 (v0.18)
+## 현재 사이클
 
 `start`가 작업 유형을 라우팅하고, 핵심 워크플로우가 idea → PR → merge를 단일 흐름으로 잇는다.
 검증·리뷰·중단 경로가 모두 포함된 반복형 사이클이다.
@@ -31,12 +31,13 @@ start ─ 라우팅 ─┐
 
 ---
 
-## 스킬 맵 (18개)
+## 스킬 맵
 
 | 분류 | 스킬 | 역할 |
 |------|------|------|
 | **진입** | `start` | 작업 유형 라우팅 · karpathy 즉시 체크 |
 | **핵심 흐름** | `brainstorm` | 아이디어 → Issue 단위로 구체화 |
+| | `ui-brief` | 새 화면 요청을 코드 전에 정리, 영역 배치를 확인받은 뒤 구현 |
 | | `plan` | 내장 Plan Mode(opusplan)로 조사 → (필요 시 PRD) → step → verify 형식 계획 |
 | | `issue` | GitHub Issue + feature 브랜치 (1 Issue = 1 Branch = 1 PR) |
 | | `execute` | karpathy 체크포인트 구현 (단일/팀/순차 모드) |
@@ -53,6 +54,12 @@ start ─ 라우팅 ─┐
 | **보조 체크리스트** | `dev-coding-principles` | 네이밍·예외처리·테스트 |
 | | `dev-architecture` | Hexagonal·레이어·패키지 구조 |
 | | `dev-stack-java` | Spring Boot·JPA·예외 (스택 자동 감지) |
+| | `dev-documentation-principles` | 결정 기록, 드리프트 처리, 기존 컨벤션 우선 |
+| | `dev-testing-strategy` | Spring 테스트 컨텍스트 구성 방식, 컨텍스트 스코프, 프로퍼티 값 관리 |
+| | `dev-testing-conventions` | 티어 구분(접미사), 단언 라이브러리, 파라미터화, 라이브 테스트 분리 |
+| | `dev-monitoring-design` | 이상탐지, 스파이크 모니터링 대시보드/리포트 정보설계 (측정, 진단, 탐지, 표현) |
+| | `dev-security` | 외부 노출 API 보안 개발 (OWASP ASVS 5.0, API Security Top 10 2023) |
+| | `ownership-principles` | 에이전트 시대 소유권 (inner/outer loop, 판결, 인지적 부채와 굴복, 오케스트레이션 세금) |
 
 ---
 
