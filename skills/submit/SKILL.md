@@ -1,6 +1,6 @@
 ---
 name: submit
-description: 구현 완료 후 push + PR 생성 스킬. "PR 올려줘", "push해줘", "submit", "리뷰 요청" 시 사용. 항상 push + PR(Closes #N)로 제출. 사용자가 PR을 눈으로 확인한 뒤 finish로 머지.
+description: '구현 완료 후 push + PR 생성 스킬. "PR 올려줘", "push해줘", "submit", "리뷰 요청" 시 사용. 항상 push + PR(Closes #N)로 제출. 사용자가 PR을 눈으로 확인한 뒤 finish로 머지.'
 ---
 
 # submit

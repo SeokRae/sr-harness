@@ -46,9 +46,11 @@ gh issue view "$NUM" --json title,body
 
 ### 구현 축 — git diff
 ```bash
-git diff origin/main --stat
-git diff origin/main
+git diff origin/main...HEAD --stat
+git diff origin/main...HEAD
 ```
+
+점 세 개 형식은 이 브랜치가 커밋한 변경만 보여 줍니다. 점 세 개가 없으면 작업 트리의 미커밋 수정까지 섞여요. 구현을 커밋하지 않았으면 diff에 없으니, 커밋한 뒤 판정합니다.
 
 ## 3가지 교차검증
 

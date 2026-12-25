@@ -9,6 +9,7 @@
 4. README.md, README.ko.md 스킬 표에 모든 스킬이 있는지
 5. SKILL.md 안의 상대 경로 링크가 가리키는 파일이 있는지
 6. disable-model-invocation: true 스킬과 CLAUDE.md "현재 대상" 목록 일치
+7. SKILL.md의 따옴표 없는 description이 ' #'에서 YAML 주석으로 잘리지 않는지 (#173)
 
 사용: python3 scripts/validate-structure.py
 """
@@ -133,6 +134,19 @@ def check_disable_model_invocation(names):
         errors.append(f"CLAUDE.md 현재 대상에 있는데 frontmatter에 disable-model-invocation: true 없음: {n}")
 
 
+def check_description_truncation(names):
+    value = re.compile(r"^description:(.*(?:\n[ \t]+.*)*)", re.M)
+    for n in names:
+        path = ROOT / "skills" / n / "SKILL.md"
+        if not path.is_file():
+            continue
+        match = value.search(frontmatter(path.read_text(encoding="utf-8")))
+        if not match or match.group(1).lstrip().startswith(('"', "'", "|", ">")):
+            continue
+        if re.search(r"\s#", match.group(1)):
+            errors.append(f"description이 ' #' 뒤에서 잘립니다(YAML 주석): skills/{n}/SKILL.md → 값을 따옴표로 감싸세요")
+
+
 def main():
     names = skill_names()
     check_versions()
@@ -141,13 +155,14 @@ def main():
     check_readme_tables(names)
     check_skill_links()
     check_disable_model_invocation(names)
+    check_description_truncation(names)
 
     if errors:
         print(f"✖ 구조 검사 실패 ({len(errors)}건)")
         for e in errors:
             print(f"  - {e}")
         return 1
-    print(f"✔ 구조 검사 통과 (스킬 {len(names)}개, 6개 항목)")
+    print(f"✔ 구조 검사 통과 (스킬 {len(names)}개, 7개 항목)")
     return 0
 
 

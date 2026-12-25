@@ -196,14 +196,35 @@ Agent 툴로 독립 태스크를 병렬 dispatch한다.
 1. 플랜 파일에서 독립 태스크 목록 추출
 2. 태스크별 에이전트 프롬프트 작성 (아래 형식)
 3. Agent 툴로 병렬 dispatch (한 메시지에 모든 에이전트)
-     - mode: "bypassPermissions" 또는 태스크 성격에 맞게
      - model: 모델 선택 기준표 참조
      - isolation: "worktree" (코드 프로젝트) — 충돌 방지
 4. 에이전트 결과 수신 → 2단계 리뷰
      [태스크 N] 스펙 리뷰: 불일치 → 재dispatch
      [태스크 N] 코드 품질 리뷰: 이슈 → 재dispatch
-5. 모든 리뷰 통과 → analyze → verify → submit
+5. 모든 리뷰 통과 → 작업 브랜치를 feature 브랜치로 병합 (아래 "worktree 결과 병합")
+6. analyze → verify → submit
 ```
+
+### worktree 분기 기준
+
+`isolation: "worktree"`의 worktree는 feature 브랜치가 아니라 원격 기본 브랜치에서 분기한다. `worktree.baseRef` 설정의 기본값 `fresh`가 그렇다 ([Choose the base branch](https://code.claude.com/docs/en/worktrees#choose-the-base-branch)). 그래서 feature 브랜치에 먼저 커밋한 변경이 worktree에 없다.
+
+- dispatch 전에 feature 브랜치의 변경을 커밋한다
+- 에이전트는 파일을 읽기 전에 `git switch -c {브랜치명}--t{N} {브랜치명}`으로 feature 브랜치에서 작업 브랜치를 만든다
+- 리뷰에서 재dispatch하면, 새 에이전트는 `{브랜치명}--t{N}-r{회차}`를 이전 작업 브랜치에서 만든다
+
+### worktree 결과 병합
+
+에이전트의 커밋은 작업 브랜치에만 있다. 이 세션이 feature 브랜치에서 태스크마다 실행한다.
+
+```bash
+git diff {브랜치명}...{작업 브랜치}   # 2단계 리뷰 대상
+git merge --no-edit {작업 브랜치}     # 리뷰를 통과한 마지막 작업 브랜치
+git worktree remove {worktree 경로}   # worktree가 남아 있을 때
+git branch -d {작업 브랜치}
+```
+
+병합에서 충돌이 나면 `git merge --abort` 후, 그 태스크를 순차 모드로 다시 처리한다.
 
 ### 에이전트 프롬프트 형식
 
@@ -211,8 +232,10 @@ Agent 호출 시 prompt에 포함할 내용:
 - 태스크 제목과 상세 설명
 - 작업 대상 파일 경로
 - 브랜치명, 이슈 번호
+- worktree를 쓰면, 첫 명령인 작업 브랜치 생성 명령 (위 "worktree 분기 기준" 절). 결과에 작업 브랜치 이름과 worktree 경로를 포함하라는 요청
 - 커밋 규칙 (위 "단계 간 커밋" 절: 관련 파일만 경로를 지정해 add, `#이슈번호` 포함)
 - 성공 기준
+- 커밋까지 하고 종료하라는 요청
 - 구현 중 고른 선택을 결정 기록 형식으로 결과에 포함하라는 요청
 
 ### 충돌 방지 규칙
@@ -283,7 +306,7 @@ Agent 호출 시 prompt에 포함할 내용:
 ## 완료 조건
 
 **단일 모드**: plan의 모든 단계 verify 통과 → `analyze` 호출 (정합성 게이트 → verify → submit)
-**병렬 서브에이전트 모드**: 모든 에이전트 완료 + 2단계 리뷰 통과 → `analyze` 호출 → verify → submit (PR 1개)
+**병렬 서브에이전트 모드**: 모든 에이전트 완료 + 2단계 리뷰 통과 + 작업 브랜치 병합 → `analyze` 호출 → verify → submit (PR 1개)
 **순차 서브에이전트 모드**: 모든 태스크 2단계 리뷰 통과 → `analyze` 호출 → verify → submit (PR 1개)
 
 세 모드 모두 `analyze` 판정은 구현 맥락이 없는 새 에이전트가 하고(analyze의 "실행 주체" 절), verify부터는 이 세션이 이어서 실행한다. 단일 모드도 예외가 아니다. 구현한 세션이 자기 diff를 판정하게 되는 모드라서 이 위임이 가장 필요하다.
