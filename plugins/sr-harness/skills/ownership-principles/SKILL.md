@@ -1,6 +1,6 @@
 ---
 name: ownership-principles
-description: "에이전트 자동화 시대의 소유권·판단력 원칙 체크리스트. execute의 병렬/자동 실행 구간, ralph·goal처럼 사람 개입 없이 반복되는 루프에서 참조. inner/outer loop 구분·판결(verdict)·세 가지 위험(인지적 부채·굴복·오케스트레이션 세금) 세 섹션으로 구성. Keywords: 소유권, ownership, verdict, 판결, inner loop, outer loop, 인지적 부채, cognitive debt, cognitive surrender, orchestration tax, 오케스트레이션 세금, agency, taste, 취향"
+description: "에이전트 자동화 시대의 소유권·판단력 원칙 체크리스트. execute의 병렬/자동 실행 구간, 사람 개입 없이 반복되는 루프에서 참조. inner/outer loop 구분·판결(verdict)·세 가지 위험(인지적 부채·굴복·오케스트레이션 세금) 세 섹션으로 구성. Keywords: 소유권, ownership, verdict, 판결, inner loop, outer loop, 인지적 부채, cognitive debt, cognitive surrender, orchestration tax, 오케스트레이션 세금, agency, taste, 취향"
 ---
 
 # ownership-principles
@@ -12,7 +12,7 @@ description: "에이전트 자동화 시대의 소유권·판단력 원칙 체�
 - **Inner loop (에이전트 실행)**: 조사·구현·테스트·보고 — 위임 가능
 - **Outer loop (사람 소유)**: 결정·검증·승인·책임 — 위임 불가
 - 에이전트는 실행 지침(runbook)을 따를 수는 있어도 결과를 상속받거나 책임질 수 없다 — 최종 승인은 항상 사람의 turn이어야 한다
-- 사람 개입 없이 반복하는 구간(ralph·goal)일수록 outer loop 체크포인트를 매 반복 명시적으로 남긴다 — 자동 반복이 outer loop 자체를 지워버리면 안 된다
+- 사람 개입 없이 반복하는 구간일수록 outer loop 체크포인트를 매 반복 명시적으로 남긴다 — 자동 반복이 outer loop 자체를 지워버리면 안 된다
 
 ## §2 Verdict (판결)
 

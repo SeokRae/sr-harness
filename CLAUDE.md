@@ -30,12 +30,11 @@ evals/
 
 ## 모델 자동 호출 차단 기준
 
-다음 넷 중 하나에 해당하는 스킬은 frontmatter에 `disable-model-invocation: true`를 단다.
-현재 대상: `ralph`, `goal`, `release`, `finish`, `abort`, `meta`.
+다음 셋 중 하나에 해당하는 스킬은 frontmatter에 `disable-model-invocation: true`를 단다.
+현재 대상: `release`, `finish`, `abort`, `meta`.
 
 | 기준 | 예 |
 |------|-----|
-| 세션 전체를 자율 루프로 바꾼다 | `ralph`, `goal` (Stop hook 설치) |
 | 저장소 밖으로 나간다 | `release` (태그 push, GitHub Release) |
 | 되돌리는 데 별도 작업이 필요하다 | `finish` (머지, 브랜치 삭제), `abort` (브랜치 삭제) |
 | 하네스 자신을 고친다 | `meta` |
