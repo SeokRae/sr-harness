@@ -23,7 +23,7 @@ start ─ 라우팅 ─┐
   보조 체크:  dev-coding-principles · dev-architecture · dev-stack-java (execute가 자동 로드)
 ```
 
-**특징**: `idea → plan → issue → execute → verify → submit → finish` — 검증·리뷰·중단 경로를 갖춘 반복형 사이클 (v0.1의 단일 패스에서 진화)
+**특징**: `idea → plan → issue → execute → analyze → verify → submit → finish` — 검증·리뷰·중단 경로를 갖춘 반복형 사이클 (v0.1의 단일 패스에서 진화)
 
 **v0.20**: `plan`이 내장 Plan Mode(opusplan)를 실행 엔진으로 흡수했다. 별도 브릿지 스킬이 아니라 `plan` 자체의 정의가 바뀐 것 —
 "계획을 세운다" = "Plan Mode에 들어가 계획 파일을 쓰고 `ExitPlanMode`로 승인받는다". `ExitPlanMode` 승인이 곧 `PLAN → ISSUE` 전이 트리거이며,

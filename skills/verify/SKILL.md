@@ -1,6 +1,6 @@
 ---
 name: verify
-description: 구현 완료 후 PR 생성 전 통합 검증 스킬. execute 모든 step verify 통과 후 자동 실행. 빌드·테스트·변경파일 전수 확인. 통과 시 submit, 실패 시 execute 재진입.
+description: 구현 완료 후 PR 생성 전 통합 검증 스킬. analyze 통과 후 자동 실행. 빌드·테스트·변경파일 전수 확인. 통과 시 submit, 실패 시 execute 재진입.
 ---
 
 # verify
