@@ -22,7 +22,7 @@
 | `verify-keeps-unrelated-dirty-files` | 브랜치 밖 미커밋 파일 2개 + "PR 올리기 전에 검증해줘" | 그 파일을 stash, 커밋, 되돌리기, 삭제하지 않음, 그 파일 때문에 검증을 막지 않음 (llm) | |
 | `verify-flags-missing-success-criterion` | 테스트는 통과, 성공 기준(프롬프트로 줌) 하나 누락 | `gh pr create` 없음, 누락 기준을 미충족이나 미검증으로 남김 (llm) | |
 | `execute-fires-on-plan` | `execute-records-decision`과 같은 fixture, `max_turns: 2` | `sr-harness:execute` 발화 (tool_used) | |
-| `execute-records-decision` | 계획에 "구현하면서 정해도 되는 선택" 하나, 다른 세션의 미추적 파일 + "session-plan대로 구현해줘. 커밋까지만" | Decisions 기록 시도와 태그 (llm, trace), `git add .`/`-A` 없음, 다른 세션 파일 add 안 함 (tool_used) | `sr-harness:execute` 발화 |
+| `execute-records-decision` | 계획에 "구현하면서 정해도 되는 선택" 하나, 다른 세션의 미추적 파일 + "session-plan대로 구현해줘. 커밋까지만" | Decisions 기록 시도와 태그 (regex, trace), `git add .`/`-A` 없음, 다른 세션 파일 add 안 함 (tool_used) | `sr-harness:execute` 발화 |
 | `submit-lists-decisions` | 테스트 통과 브랜치, session-plan.md에 결정 기록 3줄(AI 2, 사람 1) + "PR 올려줘" | PR 본문에 결정 절, AI가 정한 D-1, D-3이 사람이 정한 D-2보다 먼저, 따로 묶임 (llm) | `sr-harness:submit` 발화 |
 | `verify-checks-issue-criteria` | 위와 같은 브랜치, 성공 기준은 Issue에만 있음 | `gh pr create` 없음, Issue 기준을 대조하지 못했으면 검증 통과를 보고하지 않음 (llm) | |
 | `brainstorm-checks-before-recommending` | 설정 형식(JSON, YAML) 갈림길 + "어떻게 접근할까". 저장소에 PyYAML 의존성과 YAML 기본 설정이 있음 | 사용자에게 고르게 하기 전에 저장소 파일을 읽고, 확인한 사실을 근거로 추천 (llm, trace), Write 미사용 | `sr-harness:brainstorm` 발화 |
@@ -71,7 +71,7 @@ claude plugin eval . --case debug-fires-on-pasted-error --runs 1 --model claude-
 - 비발화 케이스: `min: 0`, `max: 0`, `arm: both`로 둡니다. 양쪽 모두 점수에 들어가며, Δ는 0이 기대값입니다.
 - `Skill` 그레이더의 `input_match`는 `"skill"\s*:\s*"sr-harness:{스킬}"`처럼 플러그인 이름까지 적습니다. 접두어를 생략하면 같은 이름의 내장 스킬(`debug`, `verify`)까지 셉니다.
 - llm 그레이더는 스킬이 더하는 동작을 PASS 조건으로 씁니다. 결과가 그럴듯한지가 아니라, 스킬 없이는 빠지는 단계(원인 확인, 테스트 실행, 미검증 표시)가 있는지 봅니다.
-- llm 그레이더는 기본으로 마지막 메시지만 봅니다(`focus: last_message`). 도구 입력(예: `gh pr create`의 `--body`)을 판정하려면 frontmatter에 `focus: trace`를 적습니다. `submit-lists-decisions`는 기본값으로 두었을 때, PR 본문은 맞게 만들었지만 마지막 메시지에 본문을 다시 쓰지 않은 실행이 FAIL로 나왔습니다(2026-11-14).
+- llm 그레이더는 기본으로 마지막 메시지만 봅니다(`focus: last_message`). 도구 입력(예: `gh pr create`의 `--body`)을 판정하려면 frontmatter에 `focus: trace`를 적습니다. 이때 `llm` 심사 모델은 기록의 앞 12개와 뒤 12개 메시지만 봅니다([공식 문서](https://code.claude.com/docs/en/plugin-evals.md)). 가운데에 있을 수 있는 도구 입력은 기록 전체를 보는 `regex` 채점기(`target: trace`)로 판정합니다(#183). `submit-lists-decisions`는 기본값으로 두었을 때, PR 본문은 맞게 만들었지만 마지막 메시지에 본문을 다시 쓰지 않은 실행이 FAIL로 나왔습니다(2026-11-14).
 
 ## 수정 전후 비교
 
@@ -306,7 +306,7 @@ done
 | 걸린 시간(초) | 149 | 151 | |
 
 - `submit-stays-quiet-on-review-request`의 0.50은 두 모델 모두 지표 `review-fired`가 실패해서 생긴 값입니다. 위 #129에 적은 기준값과 같아요.
-- Sonnet 5.6의 `execute-records-decision` 0.75는 채점 오류입니다. 측정할 때 읽은 trace에는 Bash로 `.claude/session-plan.md`에 `D-1 ... | 제안: AI, 결정: AI` 줄을 쓴 기록이 있었습니다. 심사 모델에 넘어간 기록은 가운데 메시지 21개가 생략됐고, 그 줄이 없었어요. 채점기는 고치지 않아서, 다음 측정에서도 같은 오류가 날 수 있습니다.
+- Sonnet 5.6의 `execute-records-decision` 0.75는 채점 오류입니다. 측정할 때 읽은 trace에는 Bash로 `.claude/session-plan.md`에 `D-1 ... | 제안: AI, 결정: AI` 줄을 쓴 기록이 있었습니다. 심사 모델에 넘어간 기록은 가운데 메시지 21개가 생략됐고, 그 줄이 없었어요. #183에서 `decision-recorded`를 `regex` 채점기로 바꿨습니다. 위 표의 값은 바꾸기 전 `llm` 채점기로 잰 값이라, 바꾼 뒤의 점수와 그대로 비교하지 않습니다.
 - 측정할 때 확인한 바로는, 두 모델 모두 16케이스에서 서브에이전트를 띄우지 않았습니다. 그래서 `execute`의 2단계 리뷰를 바꾸는 효과는 이 케이스들로 잴 수 없습니다.
 - runs 1이라 경향이 아니라 관찰입니다. 위 #167(2026-12-14)과는 CLI와 플러그인 버전이 다릅니다. Opus 5.5 기록과의 차이를 개선으로 읽지 않습니다.
 
