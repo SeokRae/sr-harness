@@ -51,7 +51,7 @@ git push origin feature/{N}-{description}
 
 ### 5. 리뷰 재요청
 ```bash
-gh pr review {PR-number} --request-review {리뷰어}
+gh pr edit {PR-number} --add-reviewer {리뷰어}
 # 또는 PR 코멘트로 re-review 요청
 ```
 
