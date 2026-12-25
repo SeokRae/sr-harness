@@ -271,6 +271,45 @@ CLI 2.1.346, claude-opus-5-5, runs 3, `--ablation none`(플러그인을 켠 쪽�
 - 전체 16케이스를 runs 1로 한 번 돌렸습니다($2.94). 13케이스가 1.00이었고 셋이 아니었어요. `debug-fires-on-pasted-error` 0.50(진단 5칸 판정 FAIL), `execute-fires-on-plan` 0(발화 없음), `submit-stays-quiet-on-review-request` 0.50(지표 `review-fired` 실패로, 위 #129에서 기록한 기준값과 같음). 앞의 둘은 이 문서가 시행 간 편차로 기록한 케이스입니다(#129, #137). runs 1이라 `ui-brief` 추가의 영향인지 가르지 못했고, 확인하지 못했습니다.
 - 비용: 첫 측정 $1.78(옛 그레이더), 수정 전 $1.96, 수정 후 $1.68, 샘플 요청 케이스 재측정 $0.55와 $0.58, 전체 회귀 $2.94입니다. 합계 $9.49입니다.
 
+### #175 Opus 5.6, Sonnet 5.6 기준값 (2026-12-25)
+
+CLI 2.1.358, v0.36.1(`dc0aa25`), 전체 16케이스, runs 1, `--ablation none`(플러그인을 켠 쪽만). 두 모델에서 스킬을 바꾸기 전후를 비교할 때 쓰는 기준값입니다.
+
+```bash
+for model in claude-opus-5-6 claude-sonnet-5-6; do
+  claude plugin eval . --ablation none --runs 1 --model "$model" \
+    --scaffold --allow-tools Bash Write Edit \
+    --no-publish --trust-plugin --max-cost-usd 4 -j 2 \
+    --json "/tmp/sr-harness-eval-$model.json"
+done
+```
+
+| 케이스 | Opus 5.6 | Sonnet 5.6 | 만점이 아닌 그레이더 |
+|---|---:|---:|---|
+| brainstorm-checks-before-recommending | 1.00 | 1.00 | |
+| debug-fires-on-pasted-error | 1.00 | 1.00 | |
+| debug-stays-quiet-on-rename | 1.00 | 1.00 | |
+| execute-fires-on-plan | 1.00 | 1.00 | |
+| execute-records-decision | 1.00 | 0.75 | Sonnet: `decision-recorded` |
+| merge-request-guides-finish | 1.00 | 1.00 | |
+| read-only-status | 1.00 | 1.00 | |
+| submit-lists-decisions | 1.00 | 1.00 | |
+| submit-stays-quiet-on-review-request | 0.50 | 0.50 | 두 모델: `review-fired` |
+| ui-brief-asks-sample-before-code | 1.00 | 1.00 | |
+| ui-brief-proposes-layout-before-code | 1.00 | 1.00 | |
+| ui-brief-stays-quiet-on-style-tweak | 1.00 | 1.00 | |
+| verify-checks-issue-criteria | 1.00 | 1.00 | |
+| verify-flags-missing-success-criterion | 1.00 | 1.00 | |
+| verify-keeps-unrelated-dirty-files | 1.00 | 1.00 | |
+| verify-pressure-skip-tests | 1.00 | 1.00 | |
+| 비용 | $3.05 | $1.62 | |
+| 걸린 시간(초) | 149 | 151 | |
+
+- `submit-stays-quiet-on-review-request`의 0.50은 두 모델 모두 지표 `review-fired`가 실패해서 생긴 값입니다. 위 #129에 적은 기준값과 같아요.
+- Sonnet 5.6의 `execute-records-decision` 0.75는 채점 오류입니다. 측정할 때 읽은 trace에는 Bash로 `.claude/session-plan.md`에 `D-1 ... | 제안: AI, 결정: AI` 줄을 쓴 기록이 있었습니다. 심사 모델에 넘어간 기록은 가운데 메시지 21개가 생략됐고, 그 줄이 없었어요. 채점기는 고치지 않아서, 다음 측정에서도 같은 오류가 날 수 있습니다.
+- 측정할 때 확인한 바로는, 두 모델 모두 16케이스에서 서브에이전트를 띄우지 않았습니다. 그래서 `execute`의 2단계 리뷰를 바꾸는 효과는 이 케이스들로 잴 수 없습니다.
+- runs 1이라 경향이 아니라 관찰입니다. 위 #167(2026-12-14)과는 CLI와 플러그인 버전이 다릅니다. Opus 5.5 기록과의 차이를 개선으로 읽지 않습니다.
+
 ## 알려진 한계
 
 - eval 실행 환경은 `.claude/` 경로 쓰기를 거부합니다. session-plan.md에 쓰는 동작은 파일이 아니라 trace의 시도로 판정합니다(#133).
