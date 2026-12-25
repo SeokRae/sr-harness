@@ -65,7 +65,7 @@ Verify:
 ```bash
 claude plugins list
 #   ❯ sr-harness@sr-harness
-#     Version: 0.18.0
+#     Version: {version}
 #     Scope: user
 #     Status: ✔ enabled
 ```
